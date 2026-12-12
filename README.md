@@ -2,6 +2,7 @@
 
 Front-end em React para consulta de clientes, contas e agências de um sistema bancário, com dados lidos de uma planilha do Google Sheets.
 
+[![CI](https://github.com/LucasPaton/SistemaWebB/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasPaton/SistemaWebB/actions/workflows/ci.yml)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
@@ -89,7 +90,6 @@ src/
 - Tratar erros de rede e exibir estado de carregamento na lista.
 - Extrair `SearchBar`, `Pagination` e `ClienteCard` para `components/`.
 - Evitar buscar as planilhas de novo a cada navegação (cache ou contexto compartilhado).
-- Corrigir os erros atuais do `npm run lint` (espaços irregulares em `ClienteDetalhes.tsx` e escapes desnecessários em `api.ts`).
 
 ## Autor
 

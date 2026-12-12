@@ -8,7 +8,7 @@ const limparNumero = (valor: string): number => {
 
 // 🔧 Função para dividir linhas CSV com aspas e vírgulas internas
 const splitCsvLinha = (linha: string): string[] => {
-  const regex = /(?:\"([^\"]*)\")|([^,]+)/g;
+  const regex = /(?:"([^"]*)")|([^,]+)/g;
   const resultado: string[] = [];
   let match;
   while ((match = regex.exec(linha)) !== null) {

@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/clientecard.tsx","./src/components/pagination.tsx","./src/components/searchbar.tsx","./src/pages/clientedetalhes.tsx","./src/pages/clienteslist.tsx","./src/services/api.ts","./src/types/interfaces.ts","./src/utils/csvparser.ts"],"version":"5.8.3"}
