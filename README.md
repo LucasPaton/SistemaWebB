@@ -1,6 +1,6 @@
 # SistemaWebB
 
-Front-end em React para consulta de clientes, contas e agências de um sistema bancário, com dados lidos de uma planilha do Google Sheets.
+Front-end em React para consulta de clientes, contas e agências de um sistema bancário, com dados lidos de uma planilha do Google Sheets ou, sem ela, de CSVs de demonstração versionados no repo.
 
 [![CI](https://github.com/LucasPaton/SistemaWebB/actions/workflows/ci.yml/badge.svg)](https://github.com/LucasPaton/SistemaWebB/actions/workflows/ci.yml)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
@@ -12,7 +12,7 @@ Front-end em React para consulta de clientes, contas e agências de um sistema b
 
 ## Sobre
 
-Projeto acadêmico de front-end. O problema: apresentar, de forma navegável, os dados de clientes bancários, suas contas e as agências onde estão vinculados. A aplicação busca três abas de uma planilha pública (clientes, contas e agências), converte o CSV em objetos tipados e cruza os dados no navegador, sem back-end próprio.
+Projeto acadêmico de front-end. O problema: apresentar, de forma navegável, os dados de clientes bancários, suas contas e as agências onde estão vinculados. A aplicação busca três abas de uma planilha pública (clientes, contas e agências), ou os CSVs fictícios de `public/dados/` quando a planilha não está configurada ou falha, converte o CSV em objetos tipados e cruza os dados no navegador, sem back-end próprio.
 
 ## Funcionalidades
 
@@ -32,11 +32,12 @@ flowchart TD
     App -->|"/cliente/:id"| Detalhes["ClienteDetalhes"]
     Lista --> API["services/api.ts<br/>getClientes, getContas, getAgencias"]
     Detalhes --> API
-    API -->|"fetch CSV (gviz)"| Sheets[("Google Sheets<br/>abas clientes, contas, agencias")]
+    API -->|"fetch CSV (gviz), se VITE_SHEET_ID"| Sheets[("Google Sheets<br/>abas clientes, contas, agencias")]
+    API -->|"fallback"| Demo[("public/dados/<br/>clientes.csv, contas.csv, agencias.csv")]
     API --> Tipos["types/interfaces.ts<br/>Cliente, Conta, Agencia"]
 ```
 
-As duas páginas chamam `services/api.ts`, que baixa cada aba como CSV, divide as linhas respeitando aspas, normaliza CPF/CNPJ e valores numéricos e devolve objetos tipados. O vínculo entre as entidades é feito na tela: conta por CPF/CNPJ e agência pelo código.
+As duas páginas chamam `services/api.ts`, que baixa cada aba como CSV (uma vez por sessão), divide as linhas com PapaParse, normaliza CPF/CNPJ e valores numéricos e devolve objetos tipados. O vínculo entre as entidades é feito na tela: conta por CPF/CNPJ e agência pelo código.
 
 ## Modelo de dados
 
@@ -85,7 +86,7 @@ sequenceDiagram
     actor U as Usuario
     participant D as ClienteDetalhes
     participant A as services/api.ts
-    participant G as Google Sheets gviz
+    participant G as Planilha gviz ou public/dados
     U->>D: abre /cliente/:id
     D->>A: getClientes
     A->>G: GET aba clientes como CSV
@@ -103,26 +104,12 @@ sequenceDiagram
     end
 ```
 
-O segundo `useEffect` depende de `cliente`, então conta e agência só são buscadas depois que o cliente existe; as duas requisições saem ao mesmo tempo.
+O segundo `useEffect` depende de `cliente`, então conta e agência só são buscadas depois que o cliente existe; as duas requisições saem ao mesmo tempo. Como cada aba fica em cache no módulo, voltar para a lista não baixa nada de novo.
 
 ## Detalhes de implementação
 
-- **Leitura da planilha sem API key:** cada aba é lida pelo endpoint `gviz/tq?tqx=out:csv&sheet=<aba>`, que devolve CSV de uma planilha publicada. Uma função por entidade (`getClientes`, `getContas`, `getAgencias`) faz o mapeamento coluna a coluna para a interface tipada.
-- **Divisão de linha com aspas:** o coração do parsing é uma regex que aceita campo entre aspas (com vírgula dentro) ou campo simples:
-
-  ```ts
-  const splitCsvLinha = (linha: string): string[] => {
-    const regex = /(?:"([^"]*)")|([^,]+)/g;
-    const resultado: string[] = [];
-    let match;
-    while ((match = regex.exec(linha)) !== null) {
-      const valor = match[1] ?? match[2];
-      resultado.push(valor ? valor.trim() : '');
-    }
-    return resultado;
-  };
-  ```
-
+- **Fonte de dados com fallback:** se `VITE_SHEET_ID` estiver definido, cada aba é lida pelo endpoint `https://docs.google.com/spreadsheets/d/<ID>/gviz/tq?tqx=out:csv&headers=1&sheet=<aba>` (abas `clientes`, `contas`, `agencias`), que devolve CSV de uma planilha publicada, sem API key. Sem ID, com resposta diferente de 2xx, conteúdo que não é CSV ou erro de rede, a aba é lida de `public/dados/<aba>.csv` e um aviso discreto "dados de demonstração" aparece no canto da tela. Uma função por entidade (`getClientes`, `getContas`, `getAgencias`) faz o mapeamento coluna a coluna, por posição, para a interface tipada.
+- **Parsing com PapaParse:** `utils/csvParser.ts` baixa o CSV, valida status e `content-type` e devolve as linhas sem o cabeçalho. Campo vazio (cliente sem RG ou sem nome social) e vírgula dentro de aspas ficam na coluna certa.
 - **Normalização para o join:** CPF/CNPJ passa por `replace(/[^\d]/g, '')` nos dois lados (cliente e conta), então máscara diferente entre abas não quebra o vínculo. Valores monetários passam por `limparNumero`, que remove tudo que não é dígito, ponto ou sinal.
 - **Uniões literais nos tipos:** `EstadoCivil` e `TipoConta` são uniões de strings; o valor vindo da planilha é convertido com `as`, ou seja, o compilador protege o uso dentro do app, não a entrada.
 - **Busca e paginação derivadas do estado:** `filtered` e `paginated` são calculados a cada render a partir de `clientes`, `search` e `currentPage` (10 por página); digitar na busca volta para a página 1. Não há estado duplicado para a lista filtrada.
@@ -133,7 +120,8 @@ O segundo `useEffect` depende de `cliente`, então conta e agência só são bus
 - Não há autenticação, back-end nem segredo: a aplicação só lê uma planilha pública. Nenhuma credencial fica no código ou no bundle.
 - Os dados são exibidos via JSX, que escapa texto por padrão; não há `dangerouslySetInnerHTML`.
 - O workflow de CI roda com `permissions: contents: read`.
-- Os dados da planilha são fictícios; publicar dados reais de clientes assim seria inadequado, já que qualquer pessoa com o link lê tudo.
+- O ID da planilha (`VITE_SHEET_ID`) vai para o bundle, mas não é segredo: a planilha já precisa ser pública para o endpoint gviz responder.
+- Os dados de demonstração são fictícios (nomes inventados, e-mails em `example.com`); publicar dados reais de clientes assim seria inadequado, já que qualquer pessoa com o link lê tudo.
 
 ## Stack
 
@@ -157,51 +145,50 @@ npm run dev     # servidor de desenvolvimento (http://localhost:5173)
 npm run build   # verificação de tipos + build de produção em dist/
 npm run preview # serve o build gerado
 npm run lint    # ESLint
+npm test        # confere os CSVs de demonstração (colunas e vínculos entre abas)
 ```
 
-O workflow `.github/workflows/ci.yml` roda `npm ci`, `npm run lint` e `npm run build` (que inclui `tsc -b`) em todo push na `main` e em pull requests, com Node 22.
+Para ler de uma planilha do Google, crie um `.env.local` com `VITE_SHEET_ID=<id da planilha>` (ou defina a variável no projeto da Vercel). A planilha precisa ter as abas `clientes`, `contas` e `agencias` com as mesmas colunas dos CSVs de `public/dados/` e estar compartilhada como "qualquer pessoa com o link pode ver".
 
-A aplicação precisa de internet, pois lê a planilha diretamente do Google Sheets.
+O workflow `.github/workflows/ci.yml` roda `npm ci`, `npm run lint`, `npm run build` (que inclui `tsc -b`) e `npm test` em todo push na `main` e em pull requests, com Node 22.
+
+Sem `VITE_SHEET_ID` a aplicação funciona offline com os dados de demonstração.
 
 ## Estrutura do projeto
 
 ```
 src/
   main.tsx          ponto de entrada, BrowserRouter
-  App.tsx           definição das rotas
+  App.tsx           definição das rotas e aviso de dados de demonstração
   pages/            ClientesList (busca e paginação), ClienteDetalhes
-  services/api.ts   leitura e parsing do CSV da planilha
+  services/api.ts   escolha da fonte (planilha ou demo), cache e mapeamento para os tipos
   types/            interfaces Cliente, Conta, Agencia
-  utils/            csvParser.ts (helper com PapaParse, ainda não usado pelas telas)
+  utils/            csvParser.ts (download e parsing de CSV com PapaParse)
+public/dados/       CSVs fictícios de demonstração
+scripts/            checar-dados.mjs (npm test)
+vercel.json         rewrite de SPA para index.html
   components/       arquivos reservados para ClienteCard, Pagination e SearchBar (vazios)
 ```
 
 ## Decisões técnicas
 
-- **Google Sheets em vez de API própria:** dispensa servidor e banco e permite editar os dados sem novo deploy. Custo: a aplicação depende da planilha continuar publicada e não há escrita, controle de acesso nem versionamento dos dados.
-- **Parsing de CSV próprio em vez do PapaParse:** a regex resolve o caso de campos entre aspas com poucas linhas e sem dependência no caminho principal. Custo: não trata campos vazios nem aspas escapadas (ver limitações); `utils/csvParser.ts` com PapaParse já existe como alternativa, mas não está ligado às telas.
+- **Google Sheets em vez de API própria:** dispensa servidor e banco e permite editar os dados sem novo deploy. Custo: não há escrita, controle de acesso nem versionamento dos dados da planilha; por isso a demo cai para CSVs versionados quando ela não responde.
+- **PapaParse em vez de regex própria:** a primeira versão dividia linhas com uma regex que perdia campos vazios. Custo: uma dependência a mais no bundle, em troca de CSV tratado conforme a RFC (campos vazios, aspas escapadas).
 - **Join no navegador em vez de dados já cruzados:** cada aba fica independente e o vínculo é feito por CPF/CNPJ e código da agência. Custo: `find` linear para cada cliente da página, o que é irrelevante com dezenas de linhas e ruim com milhares.
 - **Filtro e paginação no cliente:** o volume cabe em memória, então a busca é instantânea e não gera requisições. Custo: tudo é baixado de uma vez na abertura.
 - **Tailwind em vez de CSS próprio:** estilos ao lado do markup e animações de entrada escalonadas na lista (`animationDelay` por item). Custo: classes longas no JSX das páginas.
 
 ## Limitações conhecidas
 
-- **Planilha de origem fora do ar:** em dezembro de 2026 o endpoint da planilha responde HTTP 410 (Gone). A demo abre, mas a lista fica vazia até a planilha ser republicada e o ID atualizado em `services/api.ts`.
-- **Campo vazio desloca colunas:** a regex `([^,]+)` não casa campo vazio, então uma linha como `1,123,,2000-01-01` vira 3 colunas em vez de 4. Como `rg` e `nomeSocial` são opcionais, um cliente sem RG teria os campos seguintes lidos na posição errada.
 - **Decimais em formato brasileiro:** `limparNumero` remove a vírgula, então `1.234,56` vira `1.23456`. Funciona só se a planilha exportar números com ponto decimal.
-- **Sem tratamento de erro de rede:** os `fetch` não verificam `response.ok` nem têm `catch`; uma falha deixa a lista vazia sem mensagem. A lista também não tem estado de carregamento.
-- **Rota direta dá 404 na Vercel:** não há `vercel.json` com rewrite para SPA, então abrir ou recarregar `/cliente/:id` direto no navegador retorna 404; navegar a partir da lista funciona.
-- **Busca repetida:** cada navegação entre lista e detalhes baixa as planilhas de novo.
-- **Sem testes automatizados:** o CI cobre lint e verificação de tipos, não comportamento.
+- **Fallback por aba:** a decisão entre planilha e demo é feita para cada aba; se só uma aba da planilha falhar, ela vem da demo e os vínculos podem não bater. Se até os CSVs locais falharem, a lista fica vazia sem mensagem, e a lista não tem estado de carregamento.
+- **Datas e números dependem do formato da planilha:** `dataNascimento` espera `AAAA-MM-DD` e os valores usam ponto decimal; uma planilha em localidade pt-BR que formate essas células como data ou número brasileiro precisa tê-las como texto simples.
+- **Testes limitados:** `npm test` confere só os CSVs de demonstração; não há testes de componente.
 
 ## Próximos passos
 
-- Republicar a planilha (ou mover os dados para um JSON versionado no repo) para a demo voltar a ter dados.
-- Trocar `splitCsvLinha` pelo `parseCSV` com PapaParse, que já trata campos vazios e aspas escapadas.
-- Tratar erros de rede e exibir estado de carregamento na lista.
-- Adicionar `vercel.json` com rewrite para `index.html`.
+- Exibir estado de carregamento e mensagem de erro na lista.
 - Extrair `SearchBar`, `Pagination` e `ClienteCard` para `components/`.
-- Evitar buscar as planilhas de novo a cada navegação (cache ou contexto compartilhado).
 
 ## Autor
 
