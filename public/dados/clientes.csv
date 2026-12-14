@@ -1,0 +1,49 @@
+id,cpfCnpj,rg,dataNascimento,nome,nomeSocial,email,endereco,rendaAnual,patrimonio,estadoCivil,codigoAgencia
+1,338.908.386-34,38.559.703-4,2001-01-25,Carla Albuquerque Cavalcanti,,carla.cavalcanti@example.com,"Rua Pau-Brasil, 1732 - Porto Lírio/RS",150709.33,413049.42,Viúvo,101
+2,078.161.849-56,56.691.296-1,1952-11-08,Yasmin Valadares Itaboraí,,yasmin.itaborai@example.com,"Rua das Hortênsias, 327 - Campo Serena/MG",419116.55,1963766.18,Divorciado,306
+3,192.832.764-85,91.804.670-3,1993-06-27,Rafael Zanetti Xavier,,rafael.xavier@example.com,"Rua das Acácias, 939 - Vila Aurora/SP",391100.89,1929591.86,Solteiro,102
+4,724.238.849-07,64.697.508-5,1964-03-17,Igor Nogueira Xavier,,igor.xavier@example.com,"Avenida Aroeira, 373 - Vila Aurora/SP",416662.93,834795.67,Casado,306
+5,801.845.146-06,30.564.103-4,1982-03-17,Gustavo Rezende Itaboraí,,gustavo.itaborai@example.com,"Avenida dos Ipês, 1223 - Serra Nova/GO",255494.27,650782.49,Viúvo,102
+6,015.430.391-70,20.849.597-1,1998-09-25,Sabrina Lacerda Quintela,,sabrina.quintela@example.com,"Rua Pau-Brasil, 526 - Serra Nova/GO",240728.76,1609917.49,Viúvo,305
+7,578.713.315-31,,1951-10-18,Marina Jardim Nogueira,,marina.nogueira@example.com,"Travessa do Sabiá, 2411 - Campo Serena/MG",27279.02,233304.45,Solteiro,102
+8,473.829.973-59,70.926.516-3,1956-02-22,Elisa Rezende Holanda,,elisa.holanda@example.com,"Rua Beija-Flor, 1452 - Monte Claro/PR",211462.64,2197789.08,Solteiro,306
+9,513.338.726-15,33.385.573-3,1954-08-26,Gabriela Barreto Nogueira,Ariel Nogueira,gabriela.nogueira@example.com,"Avenida dos Ipês, 208 - Serra Nova/GO",479672.81,4827967.03,Solteiro,102
+10,606.474.687-43,29.294.403-3,1953-10-24,Caio Barreto Figueiredo,,caio.figueiredo@example.com,"Rua dos Girassóis, 250 - Serra Nova/GO",167003.79,132213.49,Divorciado,305
+11,136.193.990-77,89.183.529-9,1986-09-11,Lucas Cavalcanti Valadares,,lucas.valadares@example.com,"Rua das Hortênsias, 837 - Serra Nova/GO",350583.46,1057532.99,Divorciado,102
+12,991.183.842-00,54.170.350-5,1968-03-15,Elisa Albuquerque Pimentel,,elisa.pimentel@example.com,"Rua dos Girassóis, 1240 - Lagoa Azul/BA",472637.11,4595818.96,Solteiro,306
+13,182.449.353-32,97.749.973-4,1982-08-09,Isadora Itaboraí Damasceno,,isadora.damasceno@example.com,"Rua das Acácias, 379 - Serra Nova/GO",217150.55,752389.01,Solteiro,203
+14,801.128.059-73,,1985-03-14,Flávia Siqueira Ourique,,flavia.ourique@example.com,"Rua Pau-Brasil, 172 - Porto Lírio/RS",190281.09,2133134.46,Solteiro,203
+15,232.260.256-60,95.984.852-3,1967-03-26,Otávio Ourique Valadares,,otavio.valadares@example.com,"Avenida dos Ipês, 1567 - Vila Aurora/SP",415518.52,1173722.59,Divorciado,203
+16,414.586.850-12,24.998.367-2,1987-05-02,Marina Nogueira Lacerda,,marina.lacerda@example.com,"Avenida dos Ipês, 2444 - Monte Claro/PR",181633.32,1721857.08,Divorciado,305
+17,934.060.883-68,56.541.171-5,1989-06-22,Júlia Damasceno Nogueira,,julia.nogueira@example.com,"Avenida dos Ipês, 1231 - Lagoa Azul/BA",165033.81,828310.69,Divorciado,306
+18,994.680.443-35,65.904.693-9,1991-06-15,Alice Zanetti Figueiredo,Kim Figueiredo,alice.figueiredo@example.com,"Avenida Aroeira, 876 - Lagoa Azul/BA",239772.90,2597683.71,Casado,306
+19,343.320.037-80,88.970.886-1,1979-07-21,Thales Lacerda Cavalcanti,,thales.cavalcanti@example.com,"Rua Vale Verde, 797 - Serra Nova/GO",341537.54,2060718.18,Casado,102
+20,708.317.278-10,81.709.424-7,1989-12-17,Olívia Figueiredo Rezende,,olivia.rezende@example.com,"Rua Beija-Flor, 2245 - Monte Claro/PR",433126.90,3887372.06,Divorciado,204
+21,347.143.455-08,,1984-02-05,Leonardo Quintela Xavier,,leonardo.xavier@example.com,"Rua Pau-Brasil, 948 - Monte Claro/PR",340441.11,2905918.80,Solteiro,204
+22,909.670.546-72,63.651.865-8,2001-10-08,Nicolas Ourique Nogueira,,nicolas.nogueira@example.com,"Avenida Aroeira, 899 - Porto Lírio/RS",222741.21,120835.52,Viúvo,306
+23,806.990.162-40,69.286.151-4,1974-06-07,Gustavo Esteves Valadares,,gustavo.valadares@example.com,"Avenida Aroeira, 1339 - Porto Lírio/RS",371120.75,1734503.09,Divorciado,203
+24,310.033.092-75,40.229.584-1,1986-04-15,Manuela Barreto Macedo,,manuela.macedo@example.com,"Rua das Hortênsias, 1511 - Campo Serena/MG",300287.07,3474942.99,Solteiro,102
+25,049.663.193-40,23.813.891-4,2004-11-20,Tiago Damasceno Toledo,,tiago.toledo@example.com,"Avenida dos Ipês, 2319 - Vila Aurora/SP",182324.92,958092.03,Viúvo,101
+26,572.628.498-40,71.576.546-9,1967-06-28,Igor Damasceno Ourique,,igor.ourique@example.com,"Travessa do Sabiá, 355 - Porto Lírio/RS",426023.82,1311126.04,Divorciado,305
+27,354.549.480-20,76.295.187-3,1996-07-16,Úrsula Figueiredo Quintela,Ariel Quintela,ursula.quintela@example.com,"Travessa do Sabiá, 1951 - Serra Nova/GO",348600.14,1913277.81,Solteiro,101
+28,885.685.574-73,,1969-05-08,Renato Macedo Quintela,,renato.quintela@example.com,"Avenida dos Ipês, 789 - Porto Lírio/RS",78516.96,512181.42,Casado,102
+29,134.352.408-30,26.380.146-0,1985-05-23,Leonardo Valadares Jardim,,leonardo.jardim@example.com,"Rua Pau-Brasil, 2011 - Vila Aurora/SP",421960.20,2942732.62,Divorciado,204
+30,671.902.294-69,20.354.221-8,1998-07-20,Helena Damasceno Cavalcanti,,helena.cavalcanti@example.com,"Rua Vale Verde, 925 - Lagoa Azul/BA",197452.38,2156249.42,Viúvo,305
+31,341.232.812-06,10.518.561-9,1980-05-02,Gabriela Guimarães Xavier,,gabriela.xavier@example.com,"Travessa do Sabiá, 1181 - Serra Nova/GO",152919.58,1581702.18,Solteiro,306
+32,832.421.024-52,86.866.944-9,1968-08-04,Marina Ourique Damasceno,,marina.damasceno@example.com,"Avenida Aroeira, 1246 - Serra Nova/GO",207543.88,708244.54,Divorciado,204
+33,659.401.399-81,12.883.788-4,1986-01-25,Fábio Valadares Barreto,,fabio.barreto@example.com,"Rua Pau-Brasil, 1928 - Lagoa Azul/BA",321088.33,3535072.99,Casado,305
+34,551.256.746-21,80.137.565-1,1970-05-11,Helena Macedo Ourique,,helena.ourique@example.com,"Avenida dos Ipês, 1656 - Lagoa Azul/BA",400166.80,85468.66,Divorciado,204
+35,703.482.477-02,,1957-01-21,Thales Quintela Xavier,,thales.xavier@example.com,"Rua Vale Verde, 981 - Serra Nova/GO",96220.44,644667.35,Divorciado,101
+36,748.467.737-01,80.248.492-3,1988-09-24,Heitor Xavier Esteves,Sam Esteves,heitor.esteves@example.com,"Avenida dos Ipês, 1132 - Monte Claro/PR",178983.11,1699456.33,Viúvo,101
+37,875.588.675-25,34.814.344-9,1974-04-28,Igor Esteves Pimentel,,igor.pimentel@example.com,"Rua Beija-Flor, 179 - Porto Lírio/RS",363585.55,3098362.98,Divorciado,204
+38,895.171.870-09,28.519.991-2,1954-08-26,Igor Barreto Esteves,,igor.esteves@example.com,"Rua das Hortênsias, 1387 - Lagoa Azul/BA",339873.30,2674147.77,Viúvo,306
+39,913.431.611-69,66.270.810-4,1951-01-11,Igor Siqueira Barreto,,igor.barreto@example.com,"Rua das Acácias, 1202 - Porto Lírio/RS",194927.54,373817.14,Divorciado,305
+40,379.237.474-90,95.109.923-7,1968-11-18,Thales Nogueira Valadares,,thales.valadares@example.com,"Rua Pau-Brasil, 303 - Monte Claro/PR",455027.45,5394027.35,Viúvo,306
+41,436.713.695-74,83.402.816-4,1951-11-13,Enzo Itaboraí Pimentel,,enzo.pimentel@example.com,"Rua das Hortênsias, 34 - Lagoa Azul/BA",418470.73,3926961.58,Solteiro,305
+42,339.421.047-92,,1952-10-12,Olívia Valadares Macedo,,olivia.macedo@example.com,"Rua Pau-Brasil, 370 - Porto Lírio/RS",172983.92,882725.96,Casado,102
+43,745.171.236-26,81.474.192-6,1950-05-18,Rafael Figueiredo Itaboraí,,rafael.itaborai@example.com,"Avenida dos Ipês, 1863 - Porto Lírio/RS",330809.74,2690681.18,Divorciado,306
+44,931.746.120-47,14.411.604-1,1956-04-18,Thales Siqueira Lacerda,,thales.lacerda@example.com,"Rua Pau-Brasil, 1592 - Monte Claro/PR",193181.25,2202786.50,Divorciado,305
+45,405.377.351-27,97.476.657-5,1953-07-09,Igor Valadares Ourique,Sam Ourique,igor.ourique@example.com,"Avenida dos Ipês, 1863 - Vila Aurora/SP",326222.54,2535438.35,Solteiro,101
+46,393.352.904-24,28.233.653-4,2001-03-04,Nicolas Cavalcanti Siqueira,,nicolas.siqueira@example.com,"Rua das Acácias, 540 - Vila Aurora/SP",187358.48,1780559.84,Viúvo,101
+47,775.891.783-65,88.144.844-8,1969-08-21,Leonardo Damasceno Cavalcanti,,leonardo.cavalcanti@example.com,"Rua das Acácias, 250 - Monte Claro/PR",410368.14,2146237.15,Solteiro,204
+48,124.998.569-20,77.401.564-8,1988-07-04,Úrsula Valadares Esteves,,ursula.esteves@example.com,"Avenida dos Ipês, 2259 - Serra Nova/GO",418664.50,2208382.10,Casado,204
