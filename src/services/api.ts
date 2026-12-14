@@ -1,4 +1,5 @@
 import type { Cliente, Conta, Agencia } from '../types/interfaces';
+import { parseCSV } from '../utils/csvParser';
 
 // 🔧 Função para limpar valores numéricos
 const limparNumero = (valor: string): number => {
@@ -6,29 +7,39 @@ const limparNumero = (valor: string): number => {
   return parseFloat(valor.replace(/[^\d.-]/g, '').replace('|', '.'));
 };
 
-// 🔧 Função para dividir linhas CSV com aspas e vírgulas internas
-const splitCsvLinha = (linha: string): string[] => {
-  const regex = /(?:"([^"]*)")|([^,]+)/g;
-  const resultado: string[] = [];
-  let match;
-  while ((match = regex.exec(linha)) !== null) {
-    const valor = match[1] ?? match[2];
-    resultado.push(valor ? valor.trim() : '');
+// Planilha publicada no Google (opcional). Sem ID, ou se a planilha falhar,
+// usa os CSVs de demonstração em public/dados/.
+const SHEET_ID = import.meta.env.VITE_SHEET_ID as string | undefined;
+
+type Aba = 'clientes' | 'contas' | 'agencias';
+type Fonte = { linhas: string[][]; demo: boolean };
+
+const carregarAba = async (aba: Aba): Promise<Fonte> => {
+  if (SHEET_ID) {
+    try {
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${aba}`;
+      return { linhas: await parseCSV(url), demo: false };
+    } catch (erro) {
+      console.warn('Planilha indisponível, usando dados de demonstração.', erro);
+    }
   }
-  return resultado;
+  return { linhas: await parseCSV(`/dados/${aba}.csv`), demo: true };
 };
 
+// Cada aba é baixada uma vez por sessão.
+const cache = new Map<Aba, Promise<Fonte>>();
+const lerAba = (aba: Aba): Promise<Fonte> => {
+  if (!cache.has(aba)) cache.set(aba, carregarAba(aba));
+  return cache.get(aba)!;
+};
+
+export const usandoDadosDemo = async (): Promise<boolean> => (await lerAba('clientes')).demo;
+
 export const getClientes = async (): Promise<Cliente[]> => {
-  const response = await fetch(
-    'https://docs.google.com/spreadsheets/d/1PBN_HQOi5ZpKDd63mouxttFvvCwtmY97Tb5if5_cdBA/gviz/tq?tqx=out:csv&sheet=clientes'
-  );
-  const text = await response.text();
-  const linhas = text.trim().split('\n');
+  const { linhas } = await lerAba('clientes');
   const clientes: Cliente[] = [];
 
-  for (let i = 1; i < linhas.length; i++) {
-    const colunas = splitCsvLinha(linhas[i]);
-
+  for (const colunas of linhas) {
     const cliente: Cliente = {
       id: colunas[0],
       cpfCnpj: colunas[1].replace(/[^\d]/g, ''), // normaliza CPF/CNPJ
@@ -51,16 +62,10 @@ export const getClientes = async (): Promise<Cliente[]> => {
 };
 
 export const getContas = async (): Promise<Conta[]> => {
-  const response = await fetch(
-    'https://docs.google.com/spreadsheets/d/1PBN_HQOi5ZpKDd63mouxttFvvCwtmY97Tb5if5_cdBA/gviz/tq?tqx=out:csv&sheet=contas'
-  );
-  const text = await response.text();
-  const linhas = text.trim().split('\n');
+  const { linhas } = await lerAba('contas');
   const contas: Conta[] = [];
 
-  for (let i = 1; i < linhas.length; i++) {
-    const colunas = splitCsvLinha(linhas[i]);
-
+  for (const colunas of linhas) {
     const conta: Conta = {
       id: colunas[0],
       cpfCnpjCliente: colunas[1].replace(/[^\d]/g, ''), // ✅ normaliza CPF/CNPJ
@@ -77,16 +82,10 @@ export const getContas = async (): Promise<Conta[]> => {
 };
 
 export const getAgencias = async (): Promise<Agencia[]> => {
-  const response = await fetch(
-    'https://docs.google.com/spreadsheets/d/1PBN_HQOi5ZpKDd63mouxttFvvCwtmY97Tb5if5_cdBA/gviz/tq?tqx=out:csv&sheet=agencias'
-  );
-  const text = await response.text();
-  const linhas = text.trim().split('\n');
+  const { linhas } = await lerAba('agencias');
   const agencias: Agencia[] = [];
 
-  for (let i = 1; i < linhas.length; i++) {
-    const colunas = splitCsvLinha(linhas[i]);
-
+  for (const colunas of linhas) {
     const agencia: Agencia = {
       id: colunas[0],
       codigo: parseInt(colunas[1], 10),
