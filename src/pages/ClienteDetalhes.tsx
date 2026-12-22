@@ -1,29 +1,18 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import type { ReactElement } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import type { Cliente, Conta, Agencia } from '../types/interfaces';
 import { getClientes, getContas, getAgencias } from '../services/api';
-import {
-  FaUser,
-  FaIdCard,
-  FaEnvelope,
-  FaMoneyBillWave,
-  FaBuilding,
-  FaMapMarkerAlt,
-  FaBirthdayCake,
-  FaCoins,
-  FaBalanceScale,
-} from 'react-icons/fa';
+import { FaUser } from 'react-icons/fa';
+import { Campo } from '../components/ClienteCard';
+import { brl, data, documento } from '../utils/formatar';
 
 const ClienteDetalhes = () => {
   /**
    * Bloco de inicialização de hooks e estado.
    * - `useParams`: Captura o 'id' do cliente diretamente da URL.
-   * - `useNavigate`: Fornece uma função para redirecionar o usuário (ex: botão "voltar").
    * - `useState`: Gerencia os dados do cliente, conta e agência, além de controlar os estados de carregamento e erro.
    */
   const { id } = useParams();
-  const navigate = useNavigate();
   const [cliente, setCliente] = useState<Cliente | null>(null);
   const [conta, setConta] = useState<Conta | null>(null);
   const [agencia, setAgencia] = useState<Agencia | null>(null);
@@ -68,148 +57,103 @@ const ClienteDetalhes = () => {
    * apropriadas enquanto os dados não estão prontos ou se um erro ocorreu.
    */
   if (erro) {
-    return <div className="text-center text-red-600 mt-10 text-lg">Cliente não encontrado.</div>;
+    return (
+      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-800">
+        Cliente não encontrado.{' '}
+        <Link to="/" className="font-medium underline">Voltar para a lista</Link>
+      </div>
+    );
   }
   if (!cliente) {
-    return <div className="text-center text-blue-700 mt-10 text-lg">Carregando dados...</div>;
+    return <p className="text-slate-500">Carregando dados…</p>;
   }
 
-  /**
-   * Bloco de preparação de dados para a UI.
-   * Esses arrays transformam os dados brutos recebidos da API em uma estrutura
-   * de objetos mais simples e formatada, pronta para ser iterada no JSX.
-   * Isso mantém a lógica de renderização limpa e declarativa.
-   */
-  const dadosCliente: { icon: ReactElement; label: string; value: string }[] = [
-    { icon: <FaUser />, label: 'Nome', value: cliente.nome },
-    ...(cliente.nomeSocial ? [{ icon: <FaUser />, label: 'Nome Social', value: cliente.nomeSocial }] : []),
-    { icon: <FaIdCard />, label: 'CPF/CNPJ', value: cliente.cpfCnpj },
-    ...(cliente.rg ? [{ icon: <FaIdCard />, label: 'RG', value: cliente.rg }] : []),
-    { icon: <FaEnvelope />, label: 'Email', value: cliente.email },
-    { icon: <FaMapMarkerAlt />, label: 'Endereço', value: cliente.endereco },
-    { icon: <FaBirthdayCake />, label: 'Nascimento', value: cliente.dataNascimento.toLocaleDateString() },
-    { icon: <FaBalanceScale />, label: 'Estado Civil', value: cliente.estadoCivil },
-    { icon: <FaCoins />, label: 'Renda Anual', value: `R$ ${cliente.rendaAnual.toLocaleString()}` },
-    { icon: <FaCoins />, label: 'Patrimônio', value: `R$ ${cliente.patrimonio.toLocaleString()}` },
+  // Dados prontos para a tela: rótulo pequeno, valor em destaque.
+  const dadosCliente: { label: string; value: string; largo?: boolean }[] = [
+    ...(cliente.nomeSocial ? [{ label: 'Nome social', value: cliente.nomeSocial }] : []),
+    { label: 'CPF/CNPJ', value: documento(cliente.cpfCnpj) },
+    ...(cliente.rg ? [{ label: 'RG', value: cliente.rg }] : []),
+    { label: 'E-mail', value: cliente.email },
+    { label: 'Nascimento', value: data(cliente.dataNascimento) },
+    { label: 'Estado civil', value: cliente.estadoCivil },
+    { label: 'Renda anual', value: brl(cliente.rendaAnual) },
+    { label: 'Patrimônio', value: brl(cliente.patrimonio) },
+    { label: 'Endereço', value: cliente.endereco, largo: true },
   ];
   const dadosConta: { label: string; value: string }[] = conta
     ? [
-        { label: 'Tipo', value: conta.tipo },
-        { label: 'Saldo', value: `R$ ${conta.saldo.toLocaleString()}` },
-        { label: 'Limite de Crédito', value: `R$ ${conta.limiteCredito.toLocaleString()}` },
-        { label: 'Crédito Disponível', value: `R$ ${conta.creditoDisponivel.toLocaleString()}` },
+        { label: 'Tipo', value: conta.tipo === 'poupanca' ? 'Poupança' : 'Corrente' },
+        { label: 'Limite de crédito', value: brl(conta.limiteCredito) },
+        { label: 'Crédito disponível', value: brl(conta.creditoDisponivel) },
       ]
     : [];
-  const dadosAgencia: { icon: ReactElement; label: string; value: string | number }[] = agencia
+  const dadosAgencia: { label: string; value: string }[] = agencia
     ? [
-        { icon: <FaIdCard />, label: 'Número', value: agencia.codigo },
-        { icon: <FaBuilding />, label: 'Nome', value: agencia.nome },
-        { icon: <FaMapMarkerAlt />, label: 'Endereço', value: agencia.endereco },
+        { label: 'Número', value: String(agencia.codigo) },
+        { label: 'Nome', value: agencia.nome },
+        { label: 'Endereço', value: agencia.endereco },
       ]
     : [];
 
-  /**
-   * Bloco de renderização do JSX.
-   * Constrói a estrutura visual do componente, utilizando os dados de estado e os arrays
-   * preparados para exibir as informações de forma dinâmica e seccionada.
-   */
+  const cartao = 'rounded-xl border border-slate-200 bg-white p-6 shadow-sm';
+  const titulo = 'mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500';
+
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-between">
-      <div className="p-6 flex-grow">
-        <div className="max-w-screen-lg mx-auto space-y-10">
-          {/* Botão de voltar para a lista de clientes */}
-          <div
-            className="w-fit bg-blue-600 text-white px-5 py-2 rounded-xl shadow-md cursor-pointer
-                       transition-all duration-300 transform hover:scale-105 hover:bg-blue-700 animate-fade-in-up"
-            onClick={() => navigate('/')}
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-xl">&larr;</span>
-              <span className="font-medium">Voltar para a lista de clientes</span>
-            </div>
-          </div>
+    <div className="space-y-6">
+      <Link to="/" className="inline-flex items-center gap-2 text-sm font-medium text-blue-700 hover:text-blue-900">
+        <span aria-hidden="true">&larr;</span> Voltar para a lista de clientes
+      </Link>
 
-          {/* Título da página */}
-          <div className="bg-blue-700 rounded-xl px-6 py-4 animate-fade-in-up">
-            <h1 className="text-3xl font-bold text-white">Detalhes do Cliente</h1>
-          </div>
-
-          {/* Seção com os dados pessoais do cliente */}
-          <section className="bg-white rounded-xl shadow-lg p-6 animate-fade-in-up">
-            <h2 className="text-xl font-semibold text-blue-800 mb-4 flex items-center gap-2">
-              <FaUser /> Dados do Cliente
-            </h2>
-            <div className="space-y-3">
-              {dadosCliente.map((item, index) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-2 bg-blue-100 p-3 rounded text-blue-900
-                             transition-all duration-300 transform hover:scale-[1.01] hover:shadow-md animate-fade-in-up"
-                >
-                  {item.icon}
-                  <p>
-                    <strong>{item.label}:</strong> {item.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Seção com os dados da conta bancária */}
-          <section className="bg-white rounded-xl shadow-lg p-6 animate-fade-in-up">
-            <h2 className="text-xl font-semibold text-blue-800 mb-4 flex items-center gap-2">
-              <FaMoneyBillWave /> Conta
-            </h2>
-            {conta ? (
-              <div className="space-y-3">
-                {dadosConta.map((item, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center gap-2 bg-blue-100 p-3 rounded text-blue-900
-                               transition-all duration-300 transform hover:scale-[1.01] hover:shadow-md animate-fade-in-up"
-                  >
-                    <p>
-                      <strong>{item.label}:</strong> {item.value}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-yellow-600">Conta não vinculada a este cliente.</p>
-            )}
-          </section>
-
-          {/* Seção com os dados da agência */}
-          <section className="bg-white rounded-xl shadow-lg p-6 animate-fade-in-up">
-            <h2 className="text-xl font-semibold text-blue-800 mb-4 flex items-center gap-2">
-              <FaBuilding /> Agência
-            </h2>
-            {agencia ? (
-              <div className="space-y-3">
-                {dadosAgencia.map((item, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center gap-2 bg-blue-100 p-3 rounded text-blue-900
-                               transition-all duration-300 transform hover:scale-[1.01] hover:shadow-md animate-fade-in-up"
-                  >
-                    {item.icon}
-                    <p>
-                      <strong>{item.label}:</strong> {item.value}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-yellow-600">Agência não encontrada.</p>
-            )}
-          </section>
+      <div className="flex items-center gap-4">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-700">
+          <FaUser aria-hidden="true" className="h-5 w-5" />
+        </span>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">{cliente.nome}</h1>
+          <p className="text-sm text-slate-500">Cliente nº {cliente.id}</p>
         </div>
       </div>
-      
-          {/* Rodapé da página */}
-      <footer className="bg-blue-800 text-white text-center py-4 text-sm">
-        &copy; {new Date().getFullYear()} 
-      </footer>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <section className={`${cartao} lg:col-span-2`}>
+          <h2 className={titulo}>Dados do cliente</h2>
+          <dl className="grid gap-4 sm:grid-cols-2">
+            {dadosCliente.map(item => (
+              <Campo key={item.label} rotulo={item.label} largo={item.largo}>{item.value}</Campo>
+            ))}
+          </dl>
+        </section>
+
+        <section className={cartao}>
+          <h2 className={titulo}>Conta</h2>
+          {conta ? (
+            <>
+              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Saldo</p>
+              <p className="mt-1 text-3xl font-bold tabular-nums text-slate-900">{brl(conta.saldo)}</p>
+              <dl className="mt-6 grid gap-4 border-t border-slate-200 pt-4">
+                {dadosConta.map(item => (
+                  <Campo key={item.label} rotulo={item.label}>{item.value}</Campo>
+                ))}
+              </dl>
+            </>
+          ) : (
+            <p className="text-amber-700">Conta não vinculada a este cliente.</p>
+          )}
+        </section>
+      </div>
+
+      <section className={cartao}>
+        <h2 className={titulo}>Agência</h2>
+        {agencia ? (
+          <dl className="grid gap-4 sm:grid-cols-3">
+            {dadosAgencia.map(item => (
+              <Campo key={item.label} rotulo={item.label}>{item.value}</Campo>
+            ))}
+          </dl>
+        ) : (
+          <p className="text-amber-700">Agência não encontrada.</p>
+        )}
+      </section>
     </div>
   );
 };

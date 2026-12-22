@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import Papa from 'papaparse';
+import { brl, documento } from '../src/utils/formatar.ts';
 
 const ler = (aba) =>
   Papa.parse(readFileSync(new URL(`../public/dados/${aba}.csv`, import.meta.url), 'utf8'), { skipEmptyLines: true }).data.slice(1);
@@ -30,5 +31,11 @@ for (const c of contas) {
   assert.ok(Number(c[5]) <= Number(c[4]), `conta ${c[0]}: crédito disponível <= limite`);
 }
 for (const c of clientes) assert.ok(['Solteiro', 'Casado', 'Viúvo', 'Divorciado'].includes(c[10]), `cliente ${c[0]}: estado civil`);
+
+// formatação exibida na tela
+assert.equal(brl(17175.7).replace(/\s/g, ' '), 'R$ 17.175,70');
+assert.equal(documento('33890838634'), '338.908.386-34');
+assert.equal(documento('12345678000195'), '12.345.678/0001-95');
+assert.equal(documento('123'), '123');
 
 console.log(`ok: ${clientes.length} clientes, ${contas.length} contas, ${agencias.length} agências`);

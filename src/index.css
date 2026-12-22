@@ -1,3 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+  font-family: -apple-system, 'Segoe UI', Inter, Roboto, Arial, sans-serif;
+}
